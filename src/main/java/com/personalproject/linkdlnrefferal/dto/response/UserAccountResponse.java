@@ -16,6 +16,7 @@ public class UserAccountResponse {
     private String location;
     private String linkedinProfileUrl;
     private boolean active;
+    private boolean passwordConfigured;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

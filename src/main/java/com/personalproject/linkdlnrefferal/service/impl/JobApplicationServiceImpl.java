@@ -8,6 +8,7 @@ import com.personalproject.linkdlnrefferal.mapper.JobApplicationMapper;
 import com.personalproject.linkdlnrefferal.repository.JobApplicationRepository;
 import com.personalproject.linkdlnrefferal.security.AuthenticatedUserService;
 import com.personalproject.linkdlnrefferal.service.JobApplicationService;
+import com.personalproject.linkdlnrefferal.service.NotificationService;
 import com.personalproject.linkdlnrefferal.util.ValueUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     private final JobApplicationRepository jobApplicationRepository;
     private final JobApplicationMapper jobApplicationMapper;
     private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationService notificationService;
 
     @Override
     public JobApplicationResponse create(JobApplicationRequest request) {
@@ -49,8 +51,11 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     @Override
     public JobApplicationResponse update(Long id, JobApplicationRequest request) {
         JobApplication application = getOwned(id);
+        String previousStatus = application.getStatus();
         applyRequest(application, request);
-        return jobApplicationMapper.toResponse(jobApplicationRepository.save(application));
+        JobApplication saved = jobApplicationRepository.save(application);
+        notificationService.notifyApplicationStatusChanged(saved, previousStatus);
+        return jobApplicationMapper.toResponse(saved);
     }
 
     @Override
@@ -61,8 +66,11 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     @Override
     public JobApplicationResponse updateStatus(Long id, String status) {
         JobApplication application = getOwned(id);
+        String previousStatus = application.getStatus();
         application.setStatus(ValueUtils.clean(status, "Applied"));
-        return jobApplicationMapper.toResponse(jobApplicationRepository.save(application));
+        JobApplication saved = jobApplicationRepository.save(application);
+        notificationService.notifyApplicationStatusChanged(saved, previousStatus);
+        return jobApplicationMapper.toResponse(saved);
     }
 
     private JobApplication getOwned(Long id) {

@@ -19,6 +19,7 @@ public class UserAccountMapper {
         response.setLocation(user.getLocation());
         response.setLinkedinProfileUrl(user.getLinkedinProfileUrl());
         response.setActive(user.getActive());
+        response.setPasswordConfigured(user.isPasswordConfigured());
         response.setCreatedAt(user.getCreatedAt());
         response.setUpdatedAt(user.getUpdatedAt());
 

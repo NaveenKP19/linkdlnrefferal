@@ -53,6 +53,7 @@ public class AuthServiceImpl implements AuthService {
         user.setLastName(request.getLastName().trim());
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPasswordConfigured(true);
         user.setPhoneNumber(defaultIfBlank(request.getPhoneNumber()));
         user.setLocation(defaultIfBlank(request.getLocation()));
         user.setLinkedinProfileUrl(defaultIfBlank(request.getLinkedinProfileUrl()));

@@ -7,6 +7,7 @@ import com.personalproject.linkdlnrefferal.exception.ResourceNotFoundException;
 import com.personalproject.linkdlnrefferal.mapper.ReferralRequestMapper;
 import com.personalproject.linkdlnrefferal.repository.ReferralRequestRepository;
 import com.personalproject.linkdlnrefferal.security.AuthenticatedUserService;
+import com.personalproject.linkdlnrefferal.service.NotificationService;
 import com.personalproject.linkdlnrefferal.service.ReferralRequestService;
 import com.personalproject.linkdlnrefferal.util.ValueUtils;
 import jakarta.transaction.Transactional;
@@ -24,6 +25,7 @@ public class ReferralRequestServiceImpl implements ReferralRequestService {
     private final ReferralRequestRepository referralRequestRepository;
     private final ReferralRequestMapper referralRequestMapper;
     private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationService notificationService;
 
     @Override
     public ReferralRequestResponse create(ReferralRequestRequest request) {
@@ -49,8 +51,11 @@ public class ReferralRequestServiceImpl implements ReferralRequestService {
     @Override
     public ReferralRequestResponse update(Long id, ReferralRequestRequest request) {
         ReferralRequest referralRequest = getOwned(id);
+        String previousStatus = referralRequest.getStatus();
         applyRequest(referralRequest, request);
-        return referralRequestMapper.toResponse(referralRequestRepository.save(referralRequest));
+        ReferralRequest saved = referralRequestRepository.save(referralRequest);
+        notificationService.notifyReferralStatusChanged(saved, previousStatus);
+        return referralRequestMapper.toResponse(saved);
     }
 
     @Override
@@ -61,8 +66,11 @@ public class ReferralRequestServiceImpl implements ReferralRequestService {
     @Override
     public ReferralRequestResponse updateStatus(Long id, String status) {
         ReferralRequest referralRequest = getOwned(id);
+        String previousStatus = referralRequest.getStatus();
         referralRequest.setStatus(ValueUtils.clean(status, "Draft"));
-        return referralRequestMapper.toResponse(referralRequestRepository.save(referralRequest));
+        ReferralRequest saved = referralRequestRepository.save(referralRequest);
+        notificationService.notifyReferralStatusChanged(saved, previousStatus);
+        return referralRequestMapper.toResponse(saved);
     }
 
     private ReferralRequest getOwned(Long id) {

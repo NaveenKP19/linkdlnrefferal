@@ -42,6 +42,7 @@ public class UserAccountServiceImpl implements UserAccountService {
         user.setLastName(request.getLastName().trim());
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPasswordConfigured(true);
         user.setPhoneNumber(defaultIfBlank(request.getPhoneNumber()));
         user.setLocation(defaultIfBlank(request.getLocation()));
         user.setLinkedinProfileUrl(defaultIfBlank(request.getLinkedinProfileUrl()));
@@ -90,6 +91,7 @@ public class UserAccountServiceImpl implements UserAccountService {
 
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
+            user.setPasswordConfigured(true);
         }
 
         return userAccountMapper.toResponse(userAccountRepository.save(user));

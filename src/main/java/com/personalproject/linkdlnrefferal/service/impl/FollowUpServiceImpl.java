@@ -8,6 +8,7 @@ import com.personalproject.linkdlnrefferal.mapper.FollowUpMapper;
 import com.personalproject.linkdlnrefferal.repository.FollowUpRepository;
 import com.personalproject.linkdlnrefferal.security.AuthenticatedUserService;
 import com.personalproject.linkdlnrefferal.service.FollowUpService;
+import com.personalproject.linkdlnrefferal.service.NotificationService;
 import com.personalproject.linkdlnrefferal.util.ValueUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,13 +25,16 @@ public class FollowUpServiceImpl implements FollowUpService {
     private final FollowUpRepository followUpRepository;
     private final FollowUpMapper followUpMapper;
     private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationService notificationService;
 
     @Override
     public FollowUpResponse create(FollowUpRequest request) {
         FollowUp followUp = new FollowUp();
         followUp.setUserId(currentUserId());
         applyRequest(followUp, request);
-        return followUpMapper.toResponse(followUpRepository.save(followUp));
+        FollowUp saved = followUpRepository.save(followUp);
+        notificationService.notifyFollowUpReminder(saved);
+        return followUpMapper.toResponse(saved);
     }
 
     @Override
@@ -50,7 +54,9 @@ public class FollowUpServiceImpl implements FollowUpService {
     public FollowUpResponse update(Long id, FollowUpRequest request) {
         FollowUp followUp = getOwned(id);
         applyRequest(followUp, request);
-        return followUpMapper.toResponse(followUpRepository.save(followUp));
+        FollowUp saved = followUpRepository.save(followUp);
+        notificationService.notifyFollowUpReminder(saved);
+        return followUpMapper.toResponse(saved);
     }
 
     @Override
@@ -71,7 +77,9 @@ public class FollowUpServiceImpl implements FollowUpService {
         FollowUp followUp = getOwned(id);
         followUp.setCompletedDate(null);
         followUp.setStatus(resolveStatus(followUp.getDueDate()));
-        return followUpMapper.toResponse(followUpRepository.save(followUp));
+        FollowUp saved = followUpRepository.save(followUp);
+        notificationService.notifyFollowUpReminder(saved);
+        return followUpMapper.toResponse(saved);
     }
 
     private FollowUp getOwned(Long id) {

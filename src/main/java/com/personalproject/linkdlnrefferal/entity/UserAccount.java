@@ -30,6 +30,9 @@ public class UserAccount {
     @Column(nullable = false, length = 250)
     private  String password;
 
+    @Column(name = "password_configured", nullable = false)
+    private boolean passwordConfigured = true;
+
     @Column(name = "phone_number", nullable = false, length = 20)
     private  String phoneNumber;
 

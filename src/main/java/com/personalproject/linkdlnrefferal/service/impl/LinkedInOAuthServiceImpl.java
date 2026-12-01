@@ -257,6 +257,7 @@ public class LinkedInOAuthServiceImpl implements LinkedInOAuthService {
         user.setLastName(defaultIfBlank(profile.getFamilyName(), lastNameFrom(profile.getName()), "User"));
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(UUID.randomUUID() + UUID.randomUUID().toString()));
+        user.setPasswordConfigured(false);
         user.setPhoneNumber("");
         user.setLocation("");
         user.setLinkedinProfileUrl("");

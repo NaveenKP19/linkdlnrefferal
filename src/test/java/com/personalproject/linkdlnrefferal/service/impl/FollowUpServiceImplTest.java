@@ -6,6 +6,7 @@ import com.personalproject.linkdlnrefferal.entity.UserAccount;
 import com.personalproject.linkdlnrefferal.mapper.FollowUpMapper;
 import com.personalproject.linkdlnrefferal.repository.FollowUpRepository;
 import com.personalproject.linkdlnrefferal.security.AuthenticatedUserService;
+import com.personalproject.linkdlnrefferal.service.NotificationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -30,6 +31,9 @@ class FollowUpServiceImplTest {
 
     @Mock
     private AuthenticatedUserService authenticatedUserService;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private FollowUpServiceImpl followUpService;
