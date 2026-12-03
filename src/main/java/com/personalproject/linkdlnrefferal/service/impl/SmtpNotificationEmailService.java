@@ -8,9 +8,12 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.stereotype.Service;
 
-@Service
+/**
+ * Legacy SMTP implementation, kept for reference/fallback but NOT registered as a Spring bean
+ * ({@code @Service} removed). The active {@link NotificationEmailService} is
+ * {@link GmailApiNotificationEmailService}. Uncommitted logging change preserved.
+ */
 public class SmtpNotificationEmailService implements NotificationEmailService {
 
     private static final Logger log = LoggerFactory.getLogger(SmtpNotificationEmailService.class);
@@ -50,7 +53,7 @@ public class SmtpNotificationEmailService implements NotificationEmailService {
         try {
             mailSender.send(message);
         } catch (RuntimeException exception) {
-            log.warn("Unable to send notification email: {}", exception.getClass().getSimpleName());
+            log.warn("Unable to send notification email", exception);
         }
     }
 }

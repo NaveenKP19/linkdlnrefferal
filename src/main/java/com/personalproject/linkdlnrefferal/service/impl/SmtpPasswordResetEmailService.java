@@ -7,9 +7,12 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.stereotype.Service;
 
-@Service
+/**
+ * Legacy SMTP implementation, kept for reference/fallback but NOT registered as a Spring bean
+ * ({@code @Service} removed). The active {@link PasswordResetEmailService} is
+ * {@link GmailApiPasswordResetEmailService}. Uncommitted logging change preserved.
+ */
 public class SmtpPasswordResetEmailService implements PasswordResetEmailService {
 
     private static final Logger log = LoggerFactory.getLogger(SmtpPasswordResetEmailService.class);
@@ -45,7 +48,7 @@ public class SmtpPasswordResetEmailService implements PasswordResetEmailService 
         try {
             mailSender.send(message);
         } catch (RuntimeException exception) {
-            log.warn("Unable to send password reset email: {}", exception.getClass().getSimpleName());
+            log.warn("Unable to send password reset email", exception);
         }
     }
 
